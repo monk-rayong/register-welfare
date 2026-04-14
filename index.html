@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ลงทะเบียน — กองบุญพระภิกษุอาพาธจังหวัดระยอง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --maroon:#800000; --maroon2:#A52A2A; --gold:#FFD700; --gold2:#D4A017;
+    --cream:#FFF8ED; --cream2:#FFF3DC; --border:#E8C87A;
+    --text:#2C1810; --sub:#5C3A1E; --muted:#8B7355;
+    --green:#15803d; --red:#dc2626; --blue:#1e40af;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Sarabun',sans-serif;background:#f5ede0;color:var(--text);min-height:100vh;}
+
+  /* HEADER */
+  .site-header{
+    background:linear-gradient(135deg,var(--maroon) 0%,var(--maroon2) 60%,#6b0000 100%);
+    padding:28px 20px 24px;text-align:center;
+    box-shadow:0 4px 20px rgba(0,0,0,.3);
+    position:relative;overflow:hidden;
+  }
+  .site-header::before{
+    content:'';position:absolute;inset:0;
+    background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .logo{width:72px;height:72px;border-radius:50%;object-fit:contain;border:3px solid var(--gold);margin:0 auto 12px;background:#fff;padding:4px;display:block;}
+  .site-header h1{font-family:'Kanit',sans-serif;color:var(--gold);font-size:clamp(18px,4vw,24px);font-weight:700;line-height:1.3;}
+  .site-header p{color:rgba(255,215,0,.75);font-size:13px;margin-top:4px;}
+
+  /* STEPS */
+  .steps{display:flex;justify-content:center;gap:0;padding:20px;max-width:600px;margin:0 auto;}
+  .step{display:flex;flex-direction:column;align-items:center;flex:1;position:relative;}
+  .step:not(:last-child)::after{content:'';position:absolute;top:16px;left:60%;width:80%;height:2px;background:#ddd;z-index:0;}
+  .step.active:not(:last-child)::after,.step.done:not(:last-child)::after{background:var(--gold2);}
+  .step-num{width:32px;height:32px;border-radius:50%;background:#ddd;color:#888;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;z-index:1;transition:.3s;}
+  .step.active .step-num{background:var(--maroon);color:var(--gold);}
+  .step.done .step-num{background:var(--green);color:#fff;}
+  .step-label{font-size:10px;color:#888;margin-top:4px;text-align:center;}
+  .step.active .step-label{color:var(--maroon);font-weight:600;}
+
+  /* CARD */
+  .form-card{background:#fff;border-radius:16px;box-shadow:0 2px 20px rgba(0,0,0,.08);max-width:680px;margin:0 auto 32px;overflow:hidden;}
+  .card-header{background:linear-gradient(90deg,var(--maroon),var(--maroon2));padding:16px 20px;display:flex;align-items:center;gap:10px;}
+  .card-header h2{font-family:'Kanit',sans-serif;color:var(--gold);font-size:16px;font-weight:700;}
+  .card-header .icon{font-size:20px;}
+  .card-body{padding:20px;overflow:hidden;}
+  @media(max-width:480px){.card-body{padding:14px;}}
+
+  /* FORM */
+  .form-group{margin-bottom:14px;}
+  .form-label{display:block;font-size:13px;font-weight:600;color:var(--sub);margin-bottom:5px;}
+  .form-label .req{color:#dc2626;margin-left:2px;}
+  .form-input{width:100%;border:1.5px solid #e5d5b5;border-radius:8px;padding:9px 12px;font-family:'Sarabun',sans-serif;font-size:14px;color:var(--text);background:var(--cream);transition:.2s;outline:none;}
+  .form-input:focus{border-color:var(--maroon);background:#fff;box-shadow:0 0 0 3px rgba(128,0,0,.1);}
+  .form-input.error{border-color:#dc2626;}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .grid-2 > *{min-width:0;}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+  .grid-3 > *{min-width:0;}
+  @media(max-width:520px){.grid-2,.grid-3{grid-template-columns:1fr;}}
+
+  /* RADIO */
+  .radio-group{display:flex;flex-wrap:wrap;gap:8px;}
+  .radio-label{display:flex;align-items:center;gap:6px;padding:8px 14px;border:1.5px solid #e5d5b5;border-radius:8px;cursor:pointer;font-size:13px;background:var(--cream);transition:.2s;}
+  .radio-label:has(input:checked){border-color:var(--maroon);background:rgba(128,0,0,.06);color:var(--maroon);font-weight:600;}
+  .radio-label input{accent-color:var(--maroon);}
+
+  /* FILE UPLOAD */
+  .file-zone{
+    border:2px dashed #e5d5b5;border-radius:10px;padding:14px 10px;
+    text-align:center;cursor:pointer;background:var(--cream);transition:.2s;
+    position:relative;min-width:0;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-height:90px;width:100%;box-sizing:border-box;
+  }
+  .file-zone:hover{border-color:var(--maroon);background:rgba(128,0,0,.03);}
+  .file-zone.has-file{border-color:var(--green);background:rgba(21,128,61,.04);}
+  .file-zone #pv-photo-app,
+  .file-zone #pv-photo-id,
+  .file-zone #pv-bankbook,
+  .file-zone #pv-regdoc{
+    width:100%;overflow:hidden;word-break:break-word;font-size:13px;
+  }
+  .file-zone img{
+    max-width:100%;max-height:90px;border-radius:6px;object-fit:contain;
+    display:block;margin:0 auto;
+  }
+
+  /* SECTION NAV */
+  .section-nav{display:none;} /* hidden; controlled by JS */
+  .form-section{display:none;}
+  .form-section.active{display:block;}
+
+  /* BUTTONS */
+  .btn{border:none;border-radius:10px;padding:12px 28px;font-family:'Kanit',sans-serif;font-weight:600;font-size:15px;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:8px;}
+  .btn-primary{background:linear-gradient(135deg,var(--maroon),var(--maroon2));color:var(--gold);}
+  .btn-primary:hover{opacity:.9;transform:translateY(-1px);}
+  .btn-secondary{background:#f0e8d8;color:var(--sub);}
+  .btn-secondary:hover{background:#e5d5b5;}
+  .btn-success{background:linear-gradient(135deg,#15803d,#16a34a);color:#fff;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important;}
+  .nav-row{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-top:1px solid #f0e8d8;}
+
+  /* PROGRESS */
+  .progress-bar{height:4px;background:#f0e8d8;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--maroon),var(--gold2));transition:.4s;border-radius:2px;}
+
+  /* SUCCESS */
+  .success-screen{display:none;text-align:center;padding:48px 24px;}
+  .success-screen.show{display:block;}
+  .success-icon{font-size:64px;margin-bottom:16px;animation:bounce .6s;}
+  @keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+  .success-screen h2{font-family:'Kanit',sans-serif;color:var(--green);font-size:22px;margin-bottom:8px;}
+  .success-screen p{color:var(--sub);font-size:14px;line-height:1.7;}
+  .member-badge{display:inline-block;background:var(--maroon);color:var(--gold);font-family:'Kanit',sans-serif;font-weight:700;font-size:18px;padding:10px 24px;border-radius:10px;margin:16px 0;}
+
+  /* TOAST */
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#2C1810;color:#fff;padding:12px 24px;border-radius:10px;font-size:14px;z-index:999;transition:.3s;opacity:0;pointer-events:none;max-width:90vw;text-align:center;}
+  #toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+  #toast.success{background:#15803d;}
+  #toast.error{background:#dc2626;}
+  #toast.warning{background:#d97706;}
+
+  /* LOADING */
+  .spinner{width:20px;height:20px;border:3px solid rgba(255,215,0,.3);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .hint{font-size:11px;color:var(--muted);margin-top:3px;}
+  .divider{border:none;border-top:1px solid #f0e8d8;margin:16px 0;}
+  .section-intro{font-size:13px;color:var(--sub);background:var(--cream2);border-radius:8px;padding:10px 14px;margin-bottom:16px;border-left:3px solid var(--gold2);}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="site-header">
+  <img src="https://mihtvcbzguzkvfwnlnem.supabase.co/storage/v1/object/public/user-images/U5447c1a665091d4cc01803728afeef61/kongboon.png"
+       class="logo" alt="logo" onerror="this.outerHTML='<div class=\'logo\' style=\'display:flex;align-items:center;justify-content:center;font-size:40px;background:rgba(255,255,255,.15);\'>🪷</div>'">
+  <h1>กองบุญพระภิกษุอาพาธจังหวัดระยอง</h1>
+  <p>แบบฟอร์มลงทะเบียนสมาชิกออนไลน์</p>
+</div>
+
+<div style="max-width:680px;margin:0 auto;padding:0 12px;">
+
+  <!-- STEPS -->
+  <div class="steps">
+    <div class="step active" id="step1"><div class="step-num">1</div><div class="step-label">ข้อมูลทั่วไป</div></div>
+    <div class="step" id="step2"><div class="step-num">2</div><div class="step-label">ข้อมูลการรับ</div></div>
+    <div class="step" id="step3"><div class="step-num">3</div><div class="step-label">รูปภาพ</div></div>
+    <div class="step" id="step4"><div class="step-num">4</div><div class="step-label">ยืนยัน</div></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-bar" style="border-radius:4px;margin-bottom:16px;">
+    <div class="progress-fill" id="progress" style="width:25%;"></div>
+  </div>
+
+  <!-- SUCCESS SCREEN -->
+  <div class="form-card" id="success-card" style="display:none;">
+    <div class="success-screen show">
+      <div class="success-icon">🙏</div>
+      <h2>ลงทะเบียนสำเร็จ</h2>
+      <div class="member-badge" id="success-member-no"></div>
+      <p>ขอบคุณที่ลงทะเบียนกับกองบุญพระภิกษุอาพาธจังหวัดระยอง<br>
+      ข้อมูลของท่านได้รับการบันทึกเรียบร้อยแล้ว<br>
+      ทางอำเภอจะติดต่อกลับเมื่อดำเนินการเสร็จสิ้น</p>
+      <button class="btn btn-primary" style="margin-top:24px;" onclick="resetForm()">🔄 ลงทะเบียนใหม่</button>
+    </div>
+  </div>
+
+  <!-- FORM CARD -->
+  <div class="form-card" id="form-card">
+    <!-- ─── SECTION 1: ข้อมูลทั่วไป ─── -->
+    <div class="form-section active" id="section-1">
+      <div class="card-header"><span class="icon">🪷</span><h2>ข้อมูลพระสงฆ์ / สามเณร</h2></div>
+      <div class="card-body">
+        <div class="section-intro">กรุณากรอกข้อมูลให้ครบถ้วน ช่องที่มี <span style="color:#dc2626;">*</span> จำเป็นต้องกรอก</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">ปีสวัสดิการ<span class="req">*</span></label>
+            <input type="text" id="f-year" class="form-input" placeholder="เช่น 2568" maxlength="4">
+          </div>
+          <div class="form-group">
+            <label class="form-label">วันที่สมัคร<span class="req">*</span></label>
+            <input type="date" id="f-date" class="form-input">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">อำเภอ<span class="req">*</span></label>
+            <select id="f-district" class="form-input">
+              <option value="">-- เลือกอำเภอ --</option>
+              <option>เมืองระยอง</option><option>บ้านฉาง</option><option>แกลง</option>
+              <option>วังจันทร์</option><option>บ้านค่าย</option><option>ปลวกแดง</option>
+              <option>เขาชะเมา</option><option>นิคมพัฒนา</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">สังกัดวัด<span class="req">*</span></label>
+            <input type="text" id="f-temple" class="form-input" placeholder="ชื่อวัด">
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group">
+            <label class="form-label">ชื่อ<span class="req">*</span></label>
+            <input type="text" id="f-fname" class="form-input" placeholder="ชื่อ">
+          </div>
+          <div class="form-group">
+            <label class="form-label">ฉายา</label>
+            <input type="text" id="f-alias" class="form-input" placeholder="ฉายา">
+          </div>
+          <div class="form-group">
+            <label class="form-label">นามสกุล</label>
+            <input type="text" id="f-lname" class="form-input" placeholder="นามสกุล">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">เบอร์โทรติดต่อ</label>
+            <input type="tel" id="f-phone" class="form-input" placeholder="0812345678" maxlength="10">
+          </div>
+          <div class="form-group">
+            <label class="form-label">เลขบัตรประชาชน</label>
+            <input type="text" id="f-idcard" class="form-input" placeholder="13 หลัก ไม่ใส่ขีด" maxlength="13">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ที่อยู่ตามบัตรประชาชน</label>
+          <input type="text" id="f-address" class="form-input" placeholder="บ้านเลขที่ หมู่ ตำบล อำเภอ จังหวัด">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">ประเภทสมาชิก<span class="req">*</span></label>
+            <select id="f-member-type" class="form-input">
+              <option value="new">🆕 สมัครสมาชิกใหม่</option>
+              <option value="renew">🔄 ต่ออายุสมาชิก</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">ชื่อผู้รับสมัคร</label>
+            <input type="text" id="f-recorder" class="form-input" placeholder="ชื่อเจ้าหน้าที่">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ชื่อและเบอร์ผู้ติดต่อฉุกเฉิน</label>
+          <input type="text" id="f-contact" class="form-input" placeholder="ชื่อ — เบอร์โทร">
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION 2: การรับสวัสดิการ ─── -->
+    <div class="form-section" id="section-2">
+      <div class="card-header"><span class="icon">💳</span><h2>วิธีรับสวัสดิการ</h2></div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">วิธีรับสวัสดิการ<span class="req">*</span></label>
+          <div class="radio-group" id="rg-transfer">
+            <label class="radio-label"><input type="radio" name="transfer" value="โอนเข้าบัญชีธนาคาร" onchange="toggleBank()"> 🏦 โอนเข้าบัญชี</label>
+            <label class="radio-label"><input type="radio" name="transfer" value="รับเงินสด" onchange="toggleBank()"> 💵 รับเงินสด</label>
+          </div>
+        </div>
+        <div id="bank-section" style="display:none;">
+          <hr class="divider">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">ชื่อธนาคาร</label>
+              <select id="f-bank" class="form-input">
+                <option value="">-- เลือกธนาคาร --</option>
+                <option>กรุงไทย</option><option>กสิกรไทย</option><option>กรุงเทพ</option>
+                <option>ไทยพาณิชย์</option><option>กรุงศรีอยุธยา</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">ชื่อบัญชี</label>
+              <input type="text" id="f-accname" class="form-input" placeholder="ชื่อบัญชี">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">เลขที่บัญชี</label>
+            <input type="text" id="f-accno" class="form-input" placeholder="เลขที่บัญชี">
+            <div class="hint">กรุณากรอกตัวเลขให้ถูกต้องและครบถ้วน</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION 3: รูปภาพ ─── -->
+    <div class="form-section" id="section-3">
+      <div class="card-header"><span class="icon">🖼️</span><h2>รูปภาพประกอบ</h2></div>
+      <div class="card-body">
+        <div class="section-intro">อัพโหลดรูปภาพในรูปแบบ JPG, PNG ขนาดไม่เกิน 5MB</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">📷 รูปถ่ายผู้สมัคร</label>
+            <label class="file-zone" id="fz-photo-app" for="fi-photo-app">
+              <input type="file" id="fi-photo-app" accept="image/*" onchange="handleFile(this,'fz-photo-app','pv-photo-app','f-photo-app')" style="display:none;">
+              <div id="pv-photo-app">📷<br><span style="font-size:11px;color:var(--muted);">คลิกเพื่ออัพโหลด</span></div>
+            </label>
+            <input type="hidden" id="f-photo-app">
+          </div>
+          <div class="form-group">
+            <label class="form-label">🪪 รูปถ่ายบัตรประชาชน</label>
+            <label class="file-zone" id="fz-photo-id" for="fi-photo-id">
+              <input type="file" id="fi-photo-id" accept="image/*" onchange="handleFile(this,'fz-photo-id','pv-photo-id','f-photo-id')" style="display:none;">
+              <div id="pv-photo-id">🪪<br><span style="font-size:11px;color:var(--muted);">คลิกเพื่ออัพโหลด</span></div>
+            </label>
+            <input type="hidden" id="f-photo-id">
+          </div>
+          <div class="form-group">
+            <label class="form-label">🏦 รูปสมุดบัญชี</label>
+            <label class="file-zone" id="fz-bankbook" for="fi-bankbook">
+              <input type="file" id="fi-bankbook" accept="image/*" onchange="handleFile(this,'fz-bankbook','pv-bankbook','f-bankbook')" style="display:none;">
+              <div id="pv-bankbook">🏦<br><span style="font-size:11px;color:var(--muted);">คลิกเพื่ออัพโหลด</span></div>
+            </label>
+            <input type="hidden" id="f-bankbook">
+          </div>
+          <div class="form-group">
+            <label class="form-label">📄 หลักฐานการสมัคร</label>
+            <label class="file-zone" id="fz-regdoc" for="fi-regdoc">
+              <input type="file" id="fi-regdoc" accept="image/*,application/pdf" onchange="handleFile(this,'fz-regdoc','pv-regdoc','f-regdoc')" style="display:none;">
+              <div id="pv-regdoc">📄<br><span style="font-size:11px;color:var(--muted);">คลิกเพื่ออัพโหลด</span></div>
+            </label>
+            <input type="hidden" id="f-regdoc">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION 4: ยืนยัน ─── -->
+    <div class="form-section" id="section-4">
+      <div class="card-header"><span class="icon">✅</span><h2>ตรวจสอบและยืนยัน</h2></div>
+      <div class="card-body">
+        <div id="summary" style="font-size:13px;line-height:2;"></div>
+        <div class="form-group" style="margin-top:16px;">
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="f-consent" style="margin-top:3px;accent-color:var(--maroon);">
+            <span style="font-size:12px;color:var(--sub);">
+              ข้าพเจ้ายืนยันว่าข้อมูลที่กรอกเป็นความจริง และยินยอมให้กองบุญฯ จัดเก็บและใช้ข้อมูลเพื่อการดูแลสวัสดิการพระสงฆ์
+            </span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAV BUTTONS -->
+    <div class="nav-row">
+      <button class="btn btn-secondary" id="btn-prev" onclick="prevStep()" style="visibility:hidden;">← ย้อนกลับ</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextStep()">ถัดไป →</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<footer style="background:linear-gradient(135deg,#3D0A0A 0%,#800000 60%,#5C1010 100%);color:#FFE4B5;font-family:'Sarabun',sans-serif;padding:22px 24px 18px;text-align:center;border-top:3px solid #FF8C00;margin-top:8px;">
+  <div style="max-width:640px;margin:0 auto;">
+    <div style="font-size:14px;letter-spacing:10px;color:#DAA520;margin-bottom:10px;">❋ ❋ ❋</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;">
+      <img src="https://mihtvcbzguzkvfwnlnem.supabase.co/storage/v1/object/public/user-images/U5447c1a665091d4cc01803728afeef61/kongboon.png"
+        style="width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,140,0,.5);object-fit:contain;"
+        onerror="this.outerHTML='<span style=&quot;font-size:26px;&quot;>🪷</span>'">
+      <p style="font-family:'Kanit',sans-serif;font-size:14px;font-weight:700;color:#FFD700;margin:0;">กองบุญพระภิกษุอาพาธจังหวัดระยอง</p>
+    </div>
+    <div style="background:rgba(255,255,255,.05);border-radius:12px;padding:12px 18px;margin-bottom:10px;border:1px solid rgba(255,140,0,.15);">
+      <p style="font-size:13px;color:#FFDEAD;margin:0 0 5px;">🔥 พัฒนาโดย &nbsp;<strong style="color:#FFD700;">ครูอั๋น ใจดี</strong>&nbsp; · &nbsp;นายประยุทธ์ ไทรย้อยสกุลเลิศ</p>
+      <p style="font-size:12px;color:#FFB347;margin:0 0 4px;">🏫 ครูชำนาญการพิเศษ &nbsp;|&nbsp; กลุ่มสาระการเรียนรู้ภาษาไทย</p>
+      <p style="font-size:12px;color:#FFB347;margin:0;">🌞 โรงเรียนแกลง&ldquo;วิทยสถาวร&rdquo;</p>
+    </div>
+    <p style="font-size:10px;color:rgba(255,228,181,.45);margin:0;">&copy; 2026 สงวนลิขสิทธิ์ตามกฎหมาย</p>
+  </div>
+</footer>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbyoUmuK1Oh76Sp-0zd74QkBCATIbAbS2FaOSpniLZNmeqm2GMwDsATkPx2qtNuDJr7F/exec';
+const DISTRICTS = ['เมืองระยอง','บ้านฉาง','แกลง','วังจันทร์','บ้านค่าย','ปลวกแดง','เขาชะเมา','นิคมพัฒนา'];
+
+let currentStep = 1;
+const TOTAL_STEPS = 4;
+
+// ── TOAST ─────────────────────────────────────────────────────
+function toast(msg, type='info'){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  setTimeout(() => t.className = '', 3000);
+}
+
+// ── STEP NAV ──────────────────────────────────────────────────
+function showStep(n){
+  document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('section-'+n).classList.add('active');
+  document.querySelectorAll('.step').forEach((s,i) => {
+    s.classList.remove('active','done');
+    if(i+1 < n) s.classList.add('done');
+    else if(i+1 === n) s.classList.add('active');
+  });
+  document.getElementById('progress').style.width = (n/TOTAL_STEPS*100)+'%';
+  document.getElementById('btn-prev').style.visibility = n>1 ? 'visible':'hidden';
+  const btnNext = document.getElementById('btn-next');
+  if(n === TOTAL_STEPS){
+    btnNext.textContent = '';
+    btnNext.innerHTML = '🙏 ส่งข้อมูล';
+    btnNext.className = 'btn btn-success';
+    buildSummary();
+  } else {
+    btnNext.innerHTML = 'ถัดไป →';
+    btnNext.className = 'btn btn-primary';
+  }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function prevStep(){ if(currentStep>1){ currentStep--; showStep(currentStep); } }
+
+function nextStep(){
+  if(!validateStep(currentStep)) return;
+  if(currentStep < TOTAL_STEPS){ currentStep++; showStep(currentStep); }
+  else { submitForm(); }
+}
+
+// ── VALIDATE ──────────────────────────────────────────────────
+function v(id){ return (document.getElementById(id)||{}).value||''; }
+function validateStep(n){
+  if(n===1){
+    if(!v('f-year')){ toast('กรุณากรอกปีสวัสดิการ','warning'); return false; }
+    if(!v('f-date')){ toast('กรุณาเลือกวันที่สมัคร','warning'); return false; }
+    if(!v('f-district')){ toast('กรุณาเลือกอำเภอ','warning'); return false; }
+    if(!v('f-temple')){ toast('กรุณากรอกชื่อวัด','warning'); return false; }
+    if(!v('f-fname')){ toast('กรุณากรอกชื่อ','warning'); return false; }
+  }
+  if(n===2){
+    const t = document.querySelector('input[name="transfer"]:checked');
+    if(!t){ toast('กรุณาเลือกวิธีรับสวัสดิการ','warning'); return false; }
+  }
+  if(n===4){
+    if(!document.getElementById('f-consent').checked){
+      toast('กรุณายืนยันการยินยอม','warning'); return false;
+    }
+  }
+  return true;
+}
+
+// ── TOGGLE BANK ───────────────────────────────────────────────
+function toggleBank(){
+  const t = document.querySelector('input[name="transfer"]:checked');
+  document.getElementById('bank-section').style.display =
+    (t && t.value==='โอนเข้าบัญชีธนาคาร') ? 'block' : 'none';
+}
+
+// ── FILE UPLOAD ───────────────────────────────────────────────
+function handleFile(input, zoneId, pvId, hiddenId){
+  const file = input.files[0]; if(!file) return;
+  if(file.size > 5*1024*1024){ toast('ไฟล์ใหญ่เกิน 5MB','warning'); return; }
+  const zone = document.getElementById(zoneId);
+  const pv = document.getElementById(pvId);
+  zone.classList.add('uploading');
+  // show preview immediately
+  if(file.type.startsWith('image/')){
+    const url = URL.createObjectURL(file);
+    pv.innerHTML = '<img src="'+url+'" style="max-width:100%;max-height:90px;border-radius:6px;object-fit:contain;display:block;margin:0 auto;"><span style="font-size:11px;color:var(--green);display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✅ '+file.name+'</span>';
+  } else {
+    pv.innerHTML = '📄 <span style="font-size:11px;color:var(--green);word-break:break-all;">'+file.name+'</span>';
+  }
+  zone.classList.add('has-file');
+  zone.classList.remove('uploading');
+  // store file for upload
+  zone._file = file;
+  document.getElementById(hiddenId).value = 'pending:'+file.name;
+}
+
+async function uploadFile(file){
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const base64 = e.target.result.split(',')[1];
+      try{
+        const res = await gasPost('uploadFile',{
+          file: base64,
+          filename: Date.now()+'_'+file.name,
+          mimeType: file.type
+        });
+        resolve(res && res.lh3Url ? res.lh3Url : (res&&res.fileUrl||''));
+      } catch(err){ resolve(''); }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ── GAS POST ──────────────────────────────────────────────────
+async function gasPost(action, data){
+  const body = JSON.stringify({action, data, user:'public-form'});
+  try{
+    const res = await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body});
+    if(res.ok) return await res.json();
+    await fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body});
+    return {success:true};
+  } catch(e){
+    try{ await fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body}); }catch(e2){}
+    return null;
+  }
+}
+
+// ── SUMMARY ───────────────────────────────────────────────────
+function buildSummary(){
+  const transfer = (document.querySelector('input[name="transfer"]:checked')||{}).value||'-';
+  const html = `
+    <table style="width:100%;border-collapse:collapse;">
+      ${row('ปีสวัสดิการ', v('f-year'))}
+      ${row('วันที่สมัคร', v('f-date'))}
+      ${row('อำเภอ', v('f-district'))}
+      ${row('สังกัดวัด', v('f-temple'))}
+      ${row('ชื่อ-ฉายา', v('f-fname')+' '+v('f-alias')+' '+v('f-lname'))}
+      ${row('เบอร์โทร', v('f-phone')||'-')}
+      ${row('เลขบัตร', v('f-idcard')||'-')}
+      ${row('ประเภทสมาชิก', v('f-member-type')==='renew'?'ต่ออายุสมาชิก':'สมัครสมาชิกใหม่')}
+      ${row('วิธีรับสวัสดิการ', transfer)}
+      ${transfer==='โอนเข้าบัญชีธนาคาร' ? row('ธนาคาร/บัญชี', v('f-bank')+' / '+v('f-accname')+' / '+v('f-accno')) : ''}
+    </table>`;
+  document.getElementById('summary').innerHTML = html;
+}
+function row(label,val){
+  return `<tr><td style="padding:4px 8px;color:var(--muted);width:140px;">${label}</td><td style="padding:4px 8px;font-weight:600;border-bottom:1px solid #f0e8d8;">${val||'-'}</td></tr>`;
+}
+
+// ── SUBMIT ────────────────────────────────────────────────────
+async function submitForm(){
+  const btn = document.getElementById('btn-next');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> กำลังส่งข้อมูล...';
+
+  // upload images
+  const imgFields = [
+    {zoneId:'fz-photo-app', hiddenId:'f-photo-app'},
+    {zoneId:'fz-photo-id',  hiddenId:'f-photo-id'},
+    {zoneId:'fz-bankbook',  hiddenId:'f-bankbook'},
+    {zoneId:'fz-regdoc',    hiddenId:'f-regdoc'},
+  ];
+  const urls = {};
+  for(const f of imgFields){
+    const zone = document.getElementById(f.zoneId);
+    if(zone._file){
+      toast('กำลังอัพโหลดรูปภาพ...','info');
+      urls[f.hiddenId] = await uploadFile(zone._file);
+    }
+  }
+
+  const transfer = (document.querySelector('input[name="transfer"]:checked')||{}).value||'';
+  const payload = {
+    year         : v('f-year'),
+    date         : v('f-date'),
+    district     : v('f-district'),
+    temple       : v('f-temple'),
+    fname        : v('f-fname'),
+    alias        : v('f-alias'),
+    lname        : v('f-lname'),
+    phone        : v('f-phone'),
+    idcard       : v('f-idcard'),
+    address      : v('f-address'),
+    memberType   : v('f-member-type'),
+    recorder     : v('f-recorder'),
+    contact      : v('f-contact'),
+    transfer     : transfer,
+    bank         : v('f-bank'),
+    accName      : v('f-accname'),
+    accNo        : v('f-accno'),
+    photoApplicant  : urls['f-photo-app']||'',
+    photoIdCard     : urls['f-photo-id']||'',
+    photoBankbook   : urls['f-bankbook']||'',
+    photoApplication: urls['f-regdoc']||'',
+  };
+
+  const res = await gasPost('addRecordPublic', payload);
+  btn.disabled = false;
+
+  if(res && res.success){
+    document.getElementById('form-card').style.display = 'none';
+    document.getElementById('success-card').style.display = 'block';
+    document.getElementById('success-member-no').textContent =
+      res.memberNo ? 'เลขสมาชิก: '+res.memberNo : '✅ บันทึกสำเร็จ';
+    toast('ลงทะเบียนสำเร็จ 🙏','success');
+  } else {
+    toast('เกิดข้อผิดพลาด กรุณาลองใหม่','error');
+    btn.innerHTML = '🙏 ส่งข้อมูล';
+    btn.className = 'btn btn-success';
+  }
+}
+
+// ── RESET ─────────────────────────────────────────────────────
+function resetForm(){
+  document.getElementById('form-card').style.display = 'block';
+  document.getElementById('success-card').style.display = 'none';
+  document.querySelectorAll('input:not([type=radio]):not([type=checkbox])').forEach(el => el.value='');
+  document.querySelectorAll('select').forEach(el => el.selectedIndex=0);
+  document.querySelectorAll('.file-zone').forEach(z => { z._file=null; z.classList.remove('has-file'); });
+  ['pv-photo-app','pv-photo-id','pv-bankbook','pv-regdoc'].forEach(id => {
+    document.getElementById(id).innerHTML = '';
+  });
+  document.getElementById('f-consent').checked = false;
+  document.getElementById('bank-section').style.display = 'none';
+  currentStep = 1;
+  showStep(1);
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+document.getElementById('f-year').value = (new Date().getFullYear()+543).toString();
+</script>
+</body>
+</html>
